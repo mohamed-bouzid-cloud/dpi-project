@@ -1,30 +1,43 @@
+<?php
+// Afficher les messages de succès/erreur
+if (isset($message)): ?>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <?= htmlspecialchars($message) ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+<?php endif; ?>
+
+<?php if (isset($error)): ?>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <?= htmlspecialchars($error) ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+<?php endif; ?>
+
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <!-- Bootstrap CSS -->
-      <!-- build:css css/main.css -->
-      <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
-      
-      <link rel="stylesheet" href="node_modules/bootstrap-social/bootstrap-social.css">
-      
-     
-
-      <link rel="stylesheet" href="node_modules/font-awesome/css/font-awesome.min.css">
-      <link rel="stylesheet" href="css/styles.css">
-      <link rel="stylesheet" href="css/jquery.dataTables.min.css">
-      <script src="node_modules/jquery/dist/jquery.min.js"></script>
-      <script src="node_modules/infinite-scroll/dist/infinite-scroll.pkgd.min.js"></script>
-      <link rel="stylesheet" href="node_modules/gridjs/dist/theme/mermaid.min.css">
-      <script src="js/jquery.dataTables.min.js"></script>
-      <!-- end build -->
+  <!-- Bootstrap CSS -->
+  <!-- build:css css/main.css -->
+  <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="node_modules/bootstrap-social/bootstrap-social.css">
+  <link rel="stylesheet" href="node_modules/font-awesome/css/font-awesome.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/jquery.dataTables.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <script src="node_modules/jquery/dist/jquery.min.js"></script>
+  <script src="node_modules/infinite-scroll/dist/infinite-scroll.pkgd.min.js"></script>
+  <link rel="stylesheet" href="node_modules/gridjs/dist/theme/mermaid.min.css">
+  <script src="js/jquery.dataTables.min.js"></script>
+  <!-- end build -->
   <title><?=$title?></title>
 </head>
 
-   
-
-  <nav class="navbar navbar-expand-lg navbar-light" style="background-color: #0d47a1;">
+<body>
+<nav class="navbar navbar-expand-lg navbar-light" style="background-color: #0d47a1;">
   <a style="color: white;" class="navbar-brand" href="index.php">Solution challenge Smart DPU</a>
   <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
     <span class="navbar-toggler-icon"></span>
@@ -32,44 +45,56 @@
   <div class="collapse navbar-collapse" id="navbarText">
     <ul class="navbar-nav mr-auto">
       <li class="nav-item">
-        <a style="color: #b2ff59;" class="nav-link" href="index.php">Accueil </a>
+        <a style="color: #b2ff59;" class="nav-link <?= ($template == 'index') ? 'active' : '' ?>" href="index.php">Accueil</a>
       </li>
       <li class="nav-item">
         <a style="color: #b2ff59;" class="nav-link" href="add.php">Ajouter Patient</a>
-        </li>
-       
+      </li>
+      <li class="nav-item">
+        <a style="color: #b2ff59;" class="nav-link <?= ($template == 'rendezvous_form') ? 'active' : '' ?>" 
+           href="index.php?action=add_rendezvous_form">Prise de Rendez-vous</a>
+      </li>
+      <li class="nav-item">
+        <a style="color: #b2ff59;" class="nav-link <?= ($template == 'rendezvous_list') ? 'active' : '' ?>" 
+           href="index.php?action=list_rendezvous">Liste des Rendez-vous</a>
+      </li>
     </ul>
   </div>
-  </nav>
-  <body >
-  <div style="background-color: #4285F4;color:white; 
- " class="text-center">
-    <h1  class="display-4">
-    Solution challenge Smart DPU
-    </h1>
+</nav>
 
+  <div style="background-color: #4285F4; color: white;" class="text-center">
+    <h1 class="display-4">
+      Solution challenge Smart DPU
+    </h1>
   </div>
   
-   <?php include $template . '.phtml'; ?>
+  <!-- Contenu principal -->
+  <div class="container-fluid mt-3">
+    <?php 
+    // Vérifier si le template existe avant de l'inclure
+    if (isset($template) && file_exists($template . '.phtml')) {
+        include $template . '.phtml'; 
+    } else {
+        echo '<div class="alert alert-warning">Template non trouvé: ' . ($template ?? 'Non défini') . '</div>';
+    }
+    ?>
+  </div>
   
 </body>
-<!-- Footer -->
-<footer style="color: white; background-color: #0d47a1;" class="page-footer font-small">
 
+<!-- Footer -->
+<footer style="color: white; background-color: #0d47a1;" class="page-footer font-small mt-5">
   <!-- Copyright -->
-  <div class="footer-copyright text-center py-3">© 2020 Copyright:
-    <a href="https://www.linkedin.com/in/sabri-barbaria/"> Sabri Barbaria</a>
+  <div class="footer-copyright text-center py-3">© 2024 Copyright:
+    <a href="https://www.linkedin.com/in/sabri-barbaria/" style="color: #b2ff59;">Sabri Barbaria</a>
   </div>
   <!-- Copyright -->
-
 </footer>
 <!-- Footer -->
 
 <script src="node_modules/gridjs-jquery/dist/gridjs.production.min.js"></script>
 <script src="js/grid-table.js"></script>
-
- <script src="node_modules/popper.js/dist/umd/popper.min.js"></script>
- <script src="node_modules/bootstrap/dist/js/bootstrap.min.js"></script>
-
-</script>
+<script src="node_modules/popper.js/dist/umd/popper.min.js"></script>
+<script src="node_modules/bootstrap/dist/js/bootstrap.min.js"></script>
+<?php include 'app/views/' . $template . '.phtml'; ?>
 </html>

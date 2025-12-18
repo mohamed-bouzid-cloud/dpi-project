@@ -1,0 +1,275 @@
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0">
+                        <i class="fas fa-file-medical-alt text-primary"></i>
+                        Documents CDA - <?= $patient['prenom'] . ' ' . $patient['nom'] ?>
+                    </h2>
+                    <p class="text-muted mb-0">Patient ID: <?= $patient['IDpat'] ?></p>
+                </div>
+                <a href="patient.php?id_patient=<?= $patient['IDpat'] ?>" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Retour au dossier
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- CDA Documents List -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-files-o"></i> Documents CDA Générés
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <?php if (count($cdaDocuments) > 0): ?>
+                        <div class="list-group">
+                            <?php foreach ($cdaDocuments as $cda): ?>
+                                <div class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <div>
+                                            <h6 class="mb-1">
+                                                <i class="fas fa-file-code text-info"></i>
+                                                <?= htmlspecialchars($cda['title']) ?>
+                                            </h6>
+                                            <small class="text-muted">
+                                                Type: <?= $cda['document_type'] ?> | 
+                                                Version: <?= $cda['cda_version'] ?>
+                                            </small>
+                                        </div>
+                                        <div class="text-right">
+                                            <small class="text-muted d-block">
+                                                <?= date('d/m/Y H:i', strtotime($cda['generation_date'])) ?>
+                                            </small>
+                                            <span class="badge badge-<?= $cda['status'] == 'active' ? 'success' : 'secondary' ?>">
+                                                <?= $cda['status'] ?>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2">
+                                        <small class="text-muted">
+                                            Document ID: <?= substr($cda['document_id'], 0, 20) ?>...
+                                        </small>
+                                    </div>
+                                    <div class="mt-2">
+                                        <a href="<?= $cda['file_path'] ?>" class="btn btn-sm btn-outline-primary" download>
+                                            <i class="fas fa-download"></i> Télécharger XML
+                                        </a>
+                                        <button class="btn btn-sm btn-outline-info view-cda-btn" 
+                                                data-file="<?= $cda['file_path'] ?>">
+                                            <i class="fas fa-eye"></i> Visualiser
+                                        </button>
+                                        <a href="generate-pdf.php?cda_id=<?= $cda['id'] ?>" 
+                                           class="btn btn-sm btn-outline-success" target="_blank">
+                                            <i class="fas fa-file-pdf"></i> Générer PDF
+                                        </a>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php else: ?>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            Aucun document CDA généré pour ce patient.
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+            
+            <!-- CDA Preview -->
+            <div class="card mt-4" id="cda-preview-card" style="display: none;">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-search"></i> Aperçu du Document CDA
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="cda-preview-content"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Patient Information Sidebar -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user"></i> Informations Patient
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">Nom Complet:</dt>
+                        <dd class="col-sm-7"><?= $patient['prenom'] . ' ' . $patient['nom'] ?></dd>
+                        
+                        <dt class="col-sm-5">Date Naissance:</dt>
+                        <dd class="col-sm-7"><?= date('d/m/Y', strtotime($patient['datenai'])) ?></dd>
+                        
+                        <dt class="col-sm-5">Téléphone:</dt>
+                        <dd class="col-sm-7"><?= $patient['numtel'] ?></dd>
+                        
+                        <dt class="col-sm-5">Adresse:</dt>
+                        <dd class="col-sm-7"><?= $patient['address'] ?></dd>
+                        
+                        <dt class="col-sm-5">Diagnostic:</dt>
+                        <dd class="col-sm-7"><?= $patient['diagnostique'] ?></dd>
+                        
+                        <dt class="col-sm-5">Correspondance:</dt>
+                        <dd class="col-sm-7"><?= $patient['correspondance'] ?></dd>
+                    </dl>
+                </div>
+            </div>
+            
+            <!-- CDA Statistics -->
+            <div class="card mt-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar"></i> Statistiques CDA
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <h1 class="display-4 text-primary"><?= count($cdaDocuments) ?></h1>
+                        <p class="text-muted">Documents CDA générés</p>
+                    </div>
+                    <?php if (count($cdaDocuments) > 0): 
+                        $latest = $cdaDocuments[0];
+                    ?>
+                        <div class="alert alert-light">
+                            <small class="d-block">
+                                <strong>Dernier document:</strong><br>
+                                <?= date('d/m/Y H:i', strtotime($latest['generation_date'])) ?>
+                            </small>
+                            <small class="d-block mt-1">
+                                <strong>Version:</strong> <?= $latest['cda_version'] ?>
+                            </small>
+                        </div>
+                    <?php endif; ?>
+                    <button class="btn btn-primary btn-block" onclick="generateNewCDA()">
+                        <i class="fas fa-plus-circle"></i> Générer Nouveau CDA
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for CDA Preview -->
+<div class="modal fade" id="cdaModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-file-medical-alt"></i> Document CDA
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <pre id="cda-content" class="bg-light p-3" style="max-height: 500px; overflow: auto;"></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>
+                <button type="button" class="btn btn-primary" onclick="printCDA()">
+                    <i class="fas fa-print"></i> Imprimer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// View CDA content
+document.querySelectorAll('.view-cda-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const filePath = this.dataset.file;
+        fetch(filePath)
+            .then(response => response.text())
+            .then(xmlContent => {
+                // Format XML for display
+                const formatted = formatXml(xmlContent);
+                document.getElementById('cda-content').textContent = formatted;
+                $('#cdaModal').modal('show');
+            })
+            .catch(error => {
+                alert('Erreur de chargement du fichier CDA');
+                console.error(error);
+            });
+    });
+});
+
+// Format XML for display
+function formatXml(xml) {
+    const PADDING = ' '.repeat(2);
+    const reg = /(>)(<)(\/*)/g;
+    let formatted = '';
+    let pad = 0;
+    
+    xml = xml.replace(reg, '$1\r\n$2$3');
+    
+    xml.split('\r\n').forEach(node => {
+        let indent = 0;
+        if (node.match(/.+<\/\w[^>]*>$/)) {
+            indent = 0;
+        } else if (node.match(/^<\/\w/)) {
+            if (pad !== 0) pad -= 1;
+        } else if (node.match(/^<\w[^>]*[^\/]>.*$/)) {
+            indent = 1;
+        } else {
+            indent = 0;
+        }
+        
+        formatted += PADDING.repeat(pad) + node + '\r\n';
+        pad += indent;
+    });
+    
+    return formatted;
+}
+
+// Generate new CDA
+function generateNewCDA() {
+    if (confirm('Générer un nouveau document CDA pour ce patient?')) {
+        fetch('generate-cda.php?patient_id=<?= $patientId ?>')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Nouveau document CDA généré avec succès!');
+                    location.reload();
+                } else {
+                    alert('Erreur: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Erreur de génération du CDA');
+                console.error(error);
+            });
+    }
+}
+
+// Print CDA
+function printCDA() {
+    const printWindow = window.open('', '_blank');
+    const content = document.getElementById('cda-content').textContent;
+    printWindow.document.write(`
+        <html>
+        <head>
+            <title>Document CDA</title>
+            <style>
+                body { font-family: monospace; font-size: 12px; padding: 20px; }
+                pre { white-space: pre-wrap; }
+            </style>
+        </head>
+        <body>
+            <pre>${content}</pre>
+        </body>
+        </html>
+    `);
+    printWindow.document.close();
+    printWindow.print();
+}
+</script>

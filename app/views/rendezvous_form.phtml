@@ -1,0 +1,117 @@
+<?php
+// Fichier : app/views/rendezvous_form.phtml
+?>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="card-title mb-0">
+                        <i class="fa fa-calendar-plus-o me-2"></i>Prise de Rendez-vous
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <!-- Le contenu du formulaire de rendez-vous que j'ai fourni précédemment -->
+                    <!-- Copiez tout le contenu HTML de prise-rendezvous-unique.php ici -->
+                    <!-- En gardant seulement la partie entre <div class="container"> et </div> -->
+                    
+                    <form action="index.php?action=add_rendezvous" method="POST">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5>Informations Patient</h5>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label required">Nom du Patient</label>
+                                    <input type="text" class="form-control" name="nom" required 
+                                           value="<?= htmlspecialchars($_POST['nom'] ?? '') ?>">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label required">Prénom du Patient</label>
+                                    <input type="text" class="form-control" name="prenom" required
+                                           value="<?= htmlspecialchars($_POST['prenom'] ?? '') ?>">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label required">Email</label>
+                                    <input type="email" class="form-control" name="email" required
+                                           value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label required">Téléphone</label>
+                                    <input type="tel" class="form-control" name="telephone" required
+                                           value="<?= htmlspecialchars($_POST['telephone'] ?? '') ?>">
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <h5>Détails du Rendez-vous</h5>
+
+                                <div class="mb-3">
+                                    <label class="form-label required">Médecin</label>
+                                    <select class="form-select" name="medecin" required>
+                                        <option value="">Choisir un médecin</option>
+                                        <option value="Dr. Aymen" <?= ($_POST['medecin'] ?? '') == 'Dr. Aymen' ? 'selected' : '' ?>>Dr. Aymen - Neurologie</option>
+                                        <option value="Dr. Sarah Smith" <?= ($_POST['medecin'] ?? '') == 'Dr. Sarah Smith' ? 'selected' : '' ?>>Dr. Sarah Smith - Psychiatrie</option>
+                                        <option value="Dr. Michael Johnson" <?= ($_POST['medecin'] ?? '') == 'Dr. Michael Johnson' ? 'selected' : '' ?>>Dr. Michael Johnson - Neurochirurgie</option>
+                                        <option value="Dr. Emily Brown" <?= ($_POST['medecin'] ?? '') == 'Dr. Emily Brown' ? 'selected' : '' ?>>Dr. Emily Brown - Pédopsychiatrie</option>
+                                    </select>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label required">Date</label>
+                                            <input type="date" class="form-control" name="date_rdv" required
+                                                   min="<?= date('Y-m-d', strtotime('+1 day')) ?>"
+                                                   value="<?= htmlspecialchars($_POST['date_rdv'] ?? '') ?>">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label required">Heure</label>
+                                            <select class="form-select" name="heure_rdv" required>
+                                                <option value="">Choisir l'heure</option>
+                                                <?php 
+                                                $horaires = ['08:00', '09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'];
+                                                foreach ($horaires as $horaire): ?>
+                                                    <option value="<?= $horaire ?>" 
+                                                        <?= ($_POST['heure_rdv'] ?? '') == $horaire ? 'selected' : '' ?>>
+                                                        <?= $horaire ?>
+                                                    </option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label required">Motif de consultation</label>
+                                    <textarea class="form-control" name="motif" rows="3" required
+                                              placeholder="Décrivez la raison de votre consultation"><?= htmlspecialchars($_POST['motif'] ?? '') ?></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Notes supplémentaires</label>
+                                    <textarea class="form-control" name="notes" rows="2"
+                                              placeholder="Informations supplémentaires"><?= htmlspecialchars($_POST['notes'] ?? '') ?></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fa fa-save me-2"></i>Enregistrer le Rendez-vous
+                            </button>
+                            <a href="index.php?action=list_rendezvous" class="btn btn-secondary btn-lg ms-2">
+                                <i class="fa fa-list me-2"></i>Voir la Liste
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

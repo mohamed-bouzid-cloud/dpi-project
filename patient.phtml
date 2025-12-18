@@ -165,7 +165,36 @@
           </div>
         </form>
       </div>
-
+            <!-- CDA Upload Form -->
+          <!-- In your cards section (around line 80-140) -->
+<div class="col mb-4">
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Documents CDA</h5>
+            <form method="POST" action="generate-cda-simple.php">
+                <input type="hidden" name="patient_id" value="<?= $patient['IDpat'] ?>">
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-file-medical"></i> Générer CDA
+                </button>
+            </form>
+            
+            <hr>
+            
+            <form method="POST" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>Télécharger CDA</label>
+                    <input type="file" class="form-control-file" name="cdaFile">
+                </div>
+                <button type="submit" name="upload_cda" class="btn btn-secondary btn-block">
+                    <i class="fas fa-upload"></i> Télécharger
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+        </div>
+    </div>
+</div>
     </div>
   </div>
 </div>
@@ -192,6 +221,13 @@
   <li class="nav-item" role="presentation">
     <a class="nav-link" id="note-tab" data-toggle="tab" href="#note" role="tab" aria-controls="note" aria-selected="false">Consultations</a>
   </li>
+   <li class="nav-item" role="presentation">
+    <a class="nav-link" id="cda-tab" data-toggle="tab" href="#cda" role="tab" 
+       aria-controls="cda" aria-selected="false">
+        <i class="fas fa-file-medical-alt mr-1"></i>
+        Documents CDA
+    </a>
+</li>
 </ul>
 
     <div class="tab-content" id="myTabContent">
@@ -202,6 +238,157 @@
   <div class="carousel-item active">
   <button type="button" class="btn btn-primary btn-lg btn-block"><i class="fa fa-eye"></i></button>
     </div>
+    <!-- Add this RIGHT AFTER the closing </div> of the "note" tab content -->
+<!-- ===================== CDA TAB CONTENT ===================== -->
+<!-- CDA Tab -->
+<div class="tab-pane fade" id="cda" role="tabpanel" aria-labelledby="cda-tab">
+    <div class="container-fluid py-3">
+        <div class="row mb-3">
+            <div class="col-12">
+                <h5 class="mb-0">
+                    <i class="fas fa-file-medical-alt text-primary mr-2"></i>
+                    Documents CDA
+                </h5>
+            </div>
+        </div>
+        
+        <!-- Generate CDA Button -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <button class="btn btn-primary" onclick="generateCDA()">
+                    <i class="fas fa-plus mr-1"></i>Générer Nouveau CDA
+                </button>
+                <button class="btn btn-success" onclick="checkCDAFiles()">
+                    <i class="fas fa-search mr-1"></i>Vérifier les fichiers
+                </button>
+            </div>
+        </div>
+        
+        <!-- CDA Documents List - SIMPLIFIED -->
+        <div class="row">
+            <div class="col-12">
+                <?php if (count($cdaDocuments) > 0): ?>
+                    <div class="list-group">
+                        <?php foreach ($cdaDocuments as $cda): 
+                            $fileExists = file_exists($cda['file_path']);
+                        ?>
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">
+                                            <i class="fas fa-file-code text-info mr-2"></i>
+                                            <?= htmlspecialchars($cda['title']) ?>
+                                        </h6>
+                                        <small class="text-muted">
+                                            <?= date('d/m/Y H:i', strtotime($cda['generation_date'])) ?> | 
+                                            <?= $cda['document_type'] ?>
+                                            <?php if (!$fileExists): ?>
+                                                <span class="badge badge-danger ml-2">Fichier manquant</span>
+                                            <?php endif; ?>
+                                        </small>
+                                    </div>
+                                    <div>
+                                        <?php if ($fileExists): ?>
+                                            <a href="<?= $cda['file_path'] ?>" 
+                                               class="btn btn-sm btn-outline-primary" 
+                                               target="_blank"
+                                               title="Ouvrir dans un nouvel onglet">
+                                                <i class="fas fa-external-link-alt"></i> Ouvrir
+                                            </a>
+                                            <a href="<?= $cda['file_path'] ?>" 
+                                               class="btn btn-sm btn-outline-success" 
+                                               download
+                                               title="Télécharger">
+                                                <i class="fas fa-download"></i>
+                                            </a>
+                                        <?php else: ?>
+                                            <span class="text-danger">
+                                                <i class="fas fa-exclamation-triangle"></i> Fichier manquant
+                                            </span>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                                <div class="mt-2 small">
+                                    <code><?= $cda['file_path'] ?></code>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else: ?>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        Aucun document CDA trouvé. Cliquez sur "Générer Nouveau CDA" pour en créer un.
+                    </div>
+                    
+                    <!-- Manual CDA Upload Form -->
+                    <div class="card mt-3">
+                        <div class="card-header">
+                            <h6 class="mb-0">Télécharger un document CDA</h6>
+                        </div>
+                        <div class="card-body">
+                            <form method="POST" enctype="multipart/form-data">
+                                <div class="form-group">
+                                    <label for="cdaFileUpload">Fichier CDA (XML, PDF, TXT)</label>
+                                    <input type="file" class="form-control-file" id="cdaFileUpload" 
+                                           name="cdaFile" accept=".xml,.pdf,.txt">
+                                </div>
+                                <button type="submit" name="upload_cda" class="btn btn-primary">
+                                    <i class="fas fa-upload"></i> Télécharger
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+        
+        <!-- File Structure Info -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Informations sur les fichiers</h6>
+                    </div>
+                    <div class="card-body">
+                        <?php
+                        $cdaDir = "data/patients/cda/" . $patient["IDpat"] . "/";
+                        if (is_dir($cdaDir)):
+                            $files = scandir($cdaDir);
+                            $fileCount = count($files) - 2; // Exclude . and ..
+                        ?>
+                            <p><strong>Répertoire CDA:</strong> <?= $cdaDir ?></p>
+                            <p><strong>Nombre de fichiers:</strong> <?= $fileCount ?></p>
+                            
+                            <?php if ($fileCount > 0): ?>
+                                <h6>Fichiers trouvés:</h6>
+                                <ul class="small">
+                                <?php foreach ($files as $file): 
+                                    if ($file !== '.' && $file !== '..'):
+                                        $filePath = $cdaDir . $file;
+                                        $fileSize = filesize($filePath);
+                                ?>
+                                    <li>
+                                        <?= $file ?> (<?= round($fileSize/1024, 2) ?> KB)
+                                        <a href="<?= $filePath ?>" target="_blank" class="ml-2">
+                                            <i class="fas fa-external-link-alt"></i>
+                                        </a>
+                                    </li>
+                                <?php endif; endforeach; ?>
+                                </ul>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <p class="text-danger">
+                                <i class="fas fa-exclamation-triangle"></i> 
+                                Le répertoire CDA n'existe pas: <?= $cdaDir ?>
+                            </p>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ===================== END CDA TAB CONTENT ===================== -->
   <?php
               $images=scandir("$updirim") ;
               for($a=2;$a<count($images);$a++){
@@ -381,12 +568,309 @@
     </div>
   </div>
 </div>
-
+<!-- CDA Modal -->
+<div class="modal fade" id="cdaModal" tabindex="-1" aria-labelledby="cdaModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="cdaModalLabel">
+                    <i class="fas fa-file-medical-alt"></i> Document CDA
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="cda-modal-content">
+                    <!-- CDA content will be loaded here -->
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="sr-only">Chargement...</span>
+                        </div>
+                        <p class="mt-2">Chargement du document CDA...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>
+                <button type="button" class="btn btn-primary" onclick="printCDA()">
+                    <i class="fas fa-print"></i> Imprimer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 <script>
-
-// Add the following code if you want the name of the file appear on select
+// ===================== FILE INPUT LABELS =====================
 $(".custom-file-input").on("change", function() {
   var fileName = $(this).val().split("\\").pop();
   $(this).siblings(".custom-file-label").addClass("selected").html(fileName);
 });
+
+// ===================== CDA FUNCTIONALITY =====================
+$(document).ready(function() {
+    
+    // View CDA Button Handlers
+    $(document).on('click', '.view-cda-btn', function() {
+        const filePath = $(this).data('file');
+        const documentId = $(this).data('document-id');
+        const title = $(this).data('title');
+        
+        // Show loading state
+        $('#cda-modal-content').html(`
+            <div class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="sr-only">Chargement...</span>
+                </div>
+                <p class="mt-2">Chargement du document CDA...</p>
+            </div>
+        `);
+        
+        // Update modal title
+        $('#cdaModalLabel').html('<i class="fas fa-file-medical-alt"></i> ' + title);
+        
+        // Show modal
+        $('#cdaModal').modal('show');
+        
+        /// Alternative CDA loading method
+function loadCdaDirect(filePath, title) {
+    console.log('Loading CDA directly from:', filePath);
+    
+    $.ajax({
+        url: filePath,
+        type: 'GET',
+        dataType: 'text',
+        timeout: 10000,
+        success: function(xmlContent) {
+            console.log('Direct load successful');
+            
+            // Format and display XML
+            const formattedXml = formatXml(xmlContent);
+            $('#cda-modal-content').html(`
+                <pre class="bg-light p-3" style="max-height: 500px; overflow: auto; white-space: pre-wrap;">${formattedXml}</pre>
+            `);
+        },
+        error: function(xhr, status, error) {
+            console.error('Direct load error:', error);
+            
+            $('#cda-modal-content').html(`
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    Impossible de charger le fichier directement<br>
+                    <small>Chemin: ${filePath}</small><br>
+                    <small>Erreur: ${error}</small>
+                </div>
+                <div class="mt-3">
+                    <h6>Options:</h6>
+                    <button class="btn btn-sm btn-primary" onclick="checkFileExists('${filePath}')">
+                        Vérifier l'existence du fichier
+                    </button>
+                    <button class="btn btn-sm btn-secondary" onclick="listCdaFiles()">
+                        Lister tous les fichiers CDA
+                    </button>
+                </div>
+            `);
+        }
+    });
+}
+
+// Update the button click handler to try direct loading:
+$(document).on('click', '.view-cda-btn', function() {
+    const filePath = $(this).data('file');
+    const documentId = $(this).data('document-id');
+    const title = $(this).data('title');
+    
+    // Try direct loading first
+    loadCdaDirect(filePath, title);
+});
+                // Format and display XML
+                const formattedXml = formatXml(response);
+                $('#cda-modal-content').html(`
+                    <pre class="bg-light p-3" style="max-height: 500px; overflow: auto; white-space: pre-wrap;">${formattedXml}</pre>
+                `);
+            },
+            error: function(xhr, status, error) {
+                console.error('Error loading CDA:', error);
+                $('#cda-modal-content').html(`
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        Erreur de chargement du document CDA.<br>
+                        <small>${error}</small>
+                    </div>
+                `);
+            }
+        });
+    });
+});
+
+// ===================== XML FORMATTING FUNCTION =====================
+function formatXml(xml) {
+    const PADDING = '  ';
+    const reg = /(>)(<)(\/*)/g;
+    let formatted = '';
+    let pad = 0;
+    
+    // Add line breaks
+    xml = xml.replace(reg, '$1\r\n$2$3');
+    
+    // Split and format
+    xml.split('\r\n').forEach(node => {
+        let indent = 0;
+        if (node.match(/.+<\/\w[^>]*>$/)) {
+            indent = 0;
+        } else if (node.match(/^<\/\w/)) {
+            if (pad !== 0) pad -= 1;
+        } else if (node.match(/^<\w[^>]*[^\/]>.*$/)) {
+            indent = 1;
+        } else {
+            indent = 0;
+        }
+        
+        formatted += PADDING.repeat(pad) + node + '\r\n';
+        pad += indent;
+    });
+    
+    return formatted;
+}
+
+// ===================== GENERATE NEW CDA =====================
+function generateNewCDA() {
+    if (confirm('Voulez-vous générer un nouveau document CDA pour ce patient?\n\nCette action créera un document XML structuré contenant toutes les informations du patient.')) {
+        // Show loading
+        $('#cda-tab').tab('show');
+        $('#cda-list').html(`
+            <div class="col-12 text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="sr-only">Génération...</span>
+                </div>
+                <p class="mt-2">Génération du document CDA...</p>
+            </div>
+        `);
+        
+        $.ajax({
+            url: 'generate-cda.php',
+            type: 'GET',
+            data: { 
+                patient_id: '<?= $patient["IDpat"] ?>'
+            },
+            success: function(response) {
+                if (response.success) {
+                    // Reload the page to show new CDA
+                    location.reload();
+                } else {
+                    alert('Erreur: ' + response.message);
+                    $('#cda-list').load(' #cda-list > *');
+                }
+            },
+            error: function() {
+                alert('Erreur de génération du CDA. Vérifiez votre connexion.');
+                $('#cda-list').load(' #cda-list > *');
+            }
+        });
+    }
+}
+
+// ===================== PRINT CDA =====================
+function printCDA() {
+    const printContent = $('#cda-modal-content').html();
+    const printWindow = window.open('', '_blank');
+    
+    printWindow.document.write(`
+        <html>
+        <head>
+            <title>Document CDA - <?= $patient["prenom"] ?> <?= $patient["nom"] ?></title>
+            <style>
+                body { 
+                    font-family: 'Courier New', monospace; 
+                    font-size: 12px; 
+                    padding: 20px; 
+                    line-height: 1.4;
+                }
+                pre { 
+                    white-space: pre-wrap;
+                    background: #f8f9fa;
+                    padding: 15px;
+                    border: 1px solid #dee2e6;
+                    border-radius: 4px;
+                }
+                .header {
+                    text-align: center;
+                    border-bottom: 2px solid #007bff;
+                    padding-bottom: 10px;
+                    margin-bottom: 20px;
+                }
+                .footer {
+                    margin-top: 20px;
+                    padding-top: 10px;
+                    border-top: 1px solid #dee2e6;
+                    font-size: 10px;
+                    color: #6c757d;
+                }
+                @media print {
+                    body { padding: 0; }
+                    .no-print { display: none; }
+                }
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <h3>Document CDA</h3>
+                <p>Patient: <?= $patient["prenom"] ?> <?= $patient["nom"] ?></p>
+                <p>Date d'impression: ${new Date().toLocaleDateString('fr-FR')}</p>
+            </div>
+            ${printContent}
+            <div class="footer">
+                <p>Généré par le système médical - Document CDA HL7 R2</p>
+            </div>
+        </body>
+        </html>
+    `);
+    
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+        printWindow.print();
+    }, 500);
+}
+
+// ===================== AUTO-GENERATE CDA IF NONE EXISTS =====================
+$(document).ready(function() {
+    // Check if CDA tab has content on first load
+    $('#cda-tab').on('shown.bs.tab', function() {
+        const cdaList = $('#cda-list').html();
+        if (cdaList.includes('Aucun document CDA trouvé')) {
+            // Optionally auto-generate CDA on first view
+            // Uncomment if you want auto-generation:
+            // setTimeout(() => {
+            //     if (confirm('Aucun document CDA trouvé. Voulez-vous en générer un maintenant?')) {
+            //         generateNewCDA();
+            //     }
+            // }, 1000);
+        }
+    });
+    
+    // Update CDA badge count
+    updateCdaBadge();
+});
+
+// ===================== UPDATE CDA BADGE COUNT =====================
+function updateCdaBadge() {
+    $.ajax({
+        url: 'api/get-cda-count.php',
+        type: 'GET',
+        data: { patient_id: '<?= $patient["IDpat"] ?>' },
+        success: function(response) {
+            const count = response.count || 0;
+            if (count > 0) {
+                // Add or update badge
+                let badge = $('#cda-tab .badge');
+                if (badge.length === 0) {
+                    $('#cda-tab').append(`<span class="badge badge-success ml-1">${count}</span>`);
+                } else {
+                    badge.text(count);
+                }
+            }
+        }
+    });
+}
 </script>

@@ -3,7 +3,7 @@
 $pdo = new PDO(
   'mysql:host=localhost;dbname=neuro;charset=UTF8',
   'root',
-  'Admin123',
+  'root123!',
   array(
     PDO::ATTR_ERRMODE             => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE  => PDO::FETCH_ASSOC,
